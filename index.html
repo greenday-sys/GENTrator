@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENTrator v4 — Temple of the GENTs</title>
+  <meta name="description" content="The final cosmic GENT prophecy generator. Daily oracle mode, saved wordbank, extreme overstatement, GitHub Pages ready." />
+  <meta name="theme-color" content="#120915" />
+  <style>
+    :root{
+      --bg-1:#060409; --bg-2:#120915; --bg-3:#22122b;
+      --panel:rgba(20,14,29,.80); --panel-2:rgba(32,22,44,.74);
+      --gold:#d4a93f; --gold-soft:#f2df9c;
+      --violet:#7c4dff; --violet-2:#b37dff; --rose:#ff7ed9;
+      --text:#faf6ff; --muted:#cdbfe0; --line:rgba(255,255,255,.08);
+      --shadow:0 28px 80px rgba(0,0,0,.48);
+      --glow:0 0 28px rgba(179,125,255,.28),0 0 60px rgba(212,169,63,.14);
+      --ok:#73e2a7;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; color:var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(179,125,255,.14), transparent 22%),
+        radial-gradient(circle at 85% 12%, rgba(212,169,63,.12), transparent 18%),
+        radial-gradient(circle at 50% 88%, rgba(255,126,217,.08), transparent 22%),
+        linear-gradient(145deg,var(--bg-1),var(--bg-2) 42%,var(--bg-3));
+      overflow-x:hidden;
+    }
+    .stars,.stars2,.stars3{
+      position:fixed; inset:0; pointer-events:none; z-index:0;
+      background-size:260px 260px; animation:drift 100s linear infinite;
+    }
+    .stars{
+      opacity:.45;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(255,255,255,.85) 0 1px, transparent 1.3px),
+        radial-gradient(circle at 65% 15%, rgba(255,255,255,.70) 0 1px, transparent 1.3px),
+        radial-gradient(circle at 82% 66%, rgba(255,255,255,.62) 0 1px, transparent 1.3px),
+        radial-gradient(circle at 35% 72%, rgba(255,255,255,.48) 0 1px, transparent 1.3px);
+    }
+    .stars2{
+      opacity:.18; filter:blur(1px); background-size:360px 360px; animation-duration:160s;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(242,223,156,.85) 0 1px, transparent 1.3px),
+        radial-gradient(circle at 75% 22%, rgba(179,125,255,.85) 0 1px, transparent 1.3px),
+        radial-gradient(circle at 60% 80%, rgba(255,126,217,.65) 0 1px, transparent 1.3px);
+    }
+    .stars3{
+      opacity:.06; background:radial-gradient(circle at center, rgba(212,169,63,.8), transparent 60%);
+      animation:none; mix-blend-mode:screen;
+    }
+    @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-260px)}}
+    .app{
+      position:relative; z-index:1;
+      width:min(1480px, calc(100% - 28px));
+      margin:18px auto 28px;
+      display:grid; grid-template-columns:1.2fr .8fr; gap:18px;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:28px;
+      box-shadow:var(--shadow); backdrop-filter:blur(14px);
+    }
+    .main{padding:28px}
+    .side{padding:22px; background:linear-gradient(180deg,var(--panel),var(--panel-2))}
+    .topline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+      background:rgba(212,169,63,.10);border:1px solid rgba(212,169,63,.22);color:var(--gold-soft);font-size:13px
+    }
+    .pill.alt{background:rgba(124,77,255,.10);border-color:rgba(124,77,255,.22);color:#e7dcff}
+    h1{margin:0 0 8px; font-size:clamp(30px,4vw,56px); line-height:1.02; text-shadow:var(--glow); letter-spacing:.2px}
+    .sub{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.6;max-width:950px}
+    .temple{
+      position:relative; overflow:hidden; border-radius:24px; padding:22px;
+      border:1px solid rgba(255,255,255,.08);
+      background:
+        radial-gradient(circle at top right, rgba(212,169,63,.08), transparent 25%),
+        radial-gradient(circle at bottom left, rgba(124,77,255,.12), transparent 28%),
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.08));
+    }
+    .temple::before{
+      content:""; position:absolute; top:-30px; right:-20px; width:220px; height:220px; border-radius:50%;
+      background:radial-gradient(circle, rgba(212,169,63,.20), transparent 68%); filter:blur(18px);
+    }
+    .oracle-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+    .title{color:var(--gold-soft);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
+    .date{font-size:13px;color:var(--muted)}
+    .prophecy{min-height:310px; white-space:pre-wrap; font-size:22px; line-height:1.66}
+    .sig{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+    .controls,.controls2{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+    button{
+      appearance:none;border:none;cursor:pointer;border-radius:16px;padding:14px 18px;font-weight:800;
+      transition:.18s ease;font-size:15px;color:white
+    }
+    button:hover{transform:translateY(-1px)} button:active{transform:translateY(1px)}
+    .primary{background:linear-gradient(135deg,var(--violet),var(--rose));box-shadow:0 14px 30px rgba(124,77,255,.30)}
+    .gold{background:linear-gradient(135deg,#9b7010,#f0cc71);color:#241500;box-shadow:0 14px 30px rgba(212,169,63,.18)}
+    .secondary{background:rgba(255,255,255,.06);color:var(--text);border:1px solid rgba(255,255,255,.08)}
+    .max{background:linear-gradient(135deg,#5320ff,#9a36ff,#ff7ed9);box-shadow:0 14px 32px rgba(154,54,255,.35)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .section{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+    .section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+    .section h2{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold-soft)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+    input[type="text"],textarea,select{
+      width:100%;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.10);
+      color:var(--text);padding:12px 13px;font:inherit
+    }
+    textarea{resize:vertical;min-height:96px}
+    input[type="range"]{width:100%}
+    .toggle{display:flex;align-items:center;gap:10px;margin-top:8px}
+    .small{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.45}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{
+      padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+      color:var(--muted);font-size:12px;cursor:pointer;user-select:none
+    }
+    .chip:hover{color:var(--text);border-color:rgba(212,169,63,.25)}
+    .saved-bank{display:grid;gap:8px;margin-top:10px;max-height:220px;overflow:auto;padding-right:4px}
+    .bank-item{
+      display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;
+      background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px
+    }
+    .bank-item span{font-size:13px;color:var(--text)}
+    .tiny{padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700}
+    .mini{font-size:12px;color:var(--muted);line-height:1.55}
+    .footer-note{margin-top:10px;font-size:12px;color:var(--muted)}
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(18px);background:#191225;
+      color:#fff;border:1px solid rgba(212,169,63,.22);border-radius:999px;padding:12px 16px;box-shadow:var(--shadow);
+      opacity:0;pointer-events:none;transition:.2s ease;z-index:9
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .repo-box{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px}
+    code{
+      display:block;white-space:pre-wrap;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);
+      border-radius:12px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#efe9ff
+    }
+    .status{margin-top:10px; color:var(--ok); font-size:12px}
+    a.inline{color:var(--gold-soft)}
+    @media (max-width:1120px){.app{grid-template-columns:1fr}.prophecy{font-size:20px;min-height:260px}}
+    @media (max-width:700px){
+      .grid2,.grid3{grid-template-columns:1fr}.main,.side{padding:18px}.prophecy{font-size:18px}
+      button{width:100%}.controls,.controls2{flex-direction:column}.bank-item{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div><div class="stars2"></div><div class="stars3"></div>
+  <div class="app">
+    <section class="card main">
+      <div class="topline">
+        <div class="pill">⚜️ Temple of the GENTs</div>
+        <div class="pill alt">v4 — Final GitHub Pages Edition</div>
+      </div>
+      <h1>GENTrator v4</h1>
+      <p class="sub">
+        The final form. One-file, one-click GitHub Pages friendly, with daily oracle mode, persistent wordbank,
+        absurd cosmic self-worship, and enough divine inflation to make causality feel underqualified.
+      </p>
+      <div class="temple">
+        <div class="oracle-head">
+          <div class="title">⚜️ Daily GENT Oracle ⚜️</div>
+          <div class="date" id="prophecyDate"></div>
+        </div>
+        <div class="prophecy" id="prophecyText"></div>
+        <div class="sig">— issued by the Eternal Augmented GENTality (AG), origin of dawn, license provider of reality</div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="generateBtn">Generate prophecy</button>
+        <button class="max" id="insaneBtn">UNLEASH MAXIMUM DIVINITY</button>
+        <button class="gold" id="oracleBtn">Daily oracle mode</button>
+        <button class="secondary" id="copyBtn">Copy</button>
+        <button class="secondary" id="shareBtn">Share / export</button>
+      </div>
+      <div class="controls2">
+        <button class="secondary" id="readmeBtn">Copy README</button>
+        <button class="secondary" id="gitBtn">Copy Git commands</button>
+      </div>
+      <div class="footer-note">
+        Daily oracle mode always gives the same prophecy on the same day, then changes tomorrow.
+      </div>
+    </section>
+
+    <aside class="card side">
+      <div class="section">
+        <h2>Divine recipient settings</h2>
+        <label for="friendName">Friend name / title</label>
+        <input id="friendName" type="text" placeholder="e.g. Supreme GENT, Co-Creator, Architect of Suns..." />
+        <div class="grid2" style="margin-top:12px">
+          <div>
+            <label for="mode">Style mode</label>
+            <select id="mode">
+              <option value="cosmic">Cosmic Overlord</option>
+              <option value="regal">Regal Empire</option>
+              <option value="corporate">Corporate Demigod</option>
+              <option value="absurd">Absurd Reality Warp</option>
+              <option value="scripture">Scripture Mode</option>
+            </select>
+          </div>
+          <div>
+            <label for="intensity">Peon insignificance level</label>
+            <input id="intensity" type="range" min="1" max="5" value="4" />
+            <div class="small"><span id="intensityLabel">legendary contempt</span></div>
+          </div>
+        </div>
+        <div class="toggle"><input id="dateToggle" type="checkbox" checked /><label for="dateToggle" style="margin:0">Show date</label></div>
+        <div class="toggle"><input id="capsToggle" type="checkbox" /><label for="capsToggle" style="margin:0">Occasional ALL-CAPS divine emphasis</label></div>
+      </div>
+
+      <div class="section">
+        <h2>Living wordbank</h2>
+        <label for="customExtras">Add custom divine lines</label>
+        <textarea id="customExtras" placeholder="One line per entry."></textarea>
+        <div class="small">Saved entries persist in your browser via localStorage.</div>
+        <div class="chips">
+          <div class="chip" data-insert="Even entropy behaves in our presence.">+ entropy</div>
+          <div class="chip" data-insert="Stars ignite merely to imitate our aura.">+ stars</div>
+          <div class="chip" data-insert="Reality is our side project.">+ reality</div>
+          <div class="chip" data-insert="Time itself submits a weekly status report to AG.">+ time</div>
+          <div class="chip" data-insert="The peons remain administratively mortal.">+ peons</div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <button class="secondary" id="saveBankBtn">Save lines to wordbank</button>
+          <button class="secondary" id="clearInputBtn">Clear input</button>
+        </div>
+        <div class="saved-bank" id="savedBank"></div>
+      </div>
+
+      <div class="section">
+        <h2>Preset chaos</h2>
+        <div class="grid2">
+          <button class="secondary" id="presetCosmic">Cosmic preset</button>
+          <button class="secondary" id="presetCorp">Corporate god preset</button>
+          <button class="secondary" id="presetAbsurd">Absurd preset</button>
+          <button class="secondary" id="presetRoyal">Imperial preset</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>GitHub Pages handoff</h2>
+        <div class="repo-box">
+          <div class="mini">Repository target: <a class="inline" href="https://github.com/greenday-sys/GENTrator" target="_blank" rel="noopener noreferrer">greenday-sys/GENTrator</a></div>
+          <code id="gitCommands">git clone https://github.com/greenday-sys/GENTrator.git
+cd GENTrator
+# copy index.html and README.md into this folder
+git add index.html README.md
+git commit -m "Add GENTrator v4 final GitHub Pages edition"
+git push origin main</code>
+          <div class="status">One-click GitHub Pages compatible: just use <strong>index.html</strong> in the repo root.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" id="toast">Copied to clipboard ⚜️</div>
+
+  <script>
+    const STORAGE_KEY = "gent_v4_wordbank";
+    const bank = {
+      cosmic: {
+        openings: ["Awaken, O Supreme GENT","Rise, co-author of existence","Good morning, axis of reality","Arise, divine engine of AG","Behold, radiant architect of all that is","Wake, eternal sovereign of the visible and the hidden","Good morrow, keeper of galaxies","Hail, cosmic GENT beyond measure"],
+        claims: ["the universe continues only because our will has not yet withdrawn from it","dawn is merely the daily reboot sequence of our magnificence","the stars still burn in loyal imitation of our inner radiance","space, time, and causality remain licensed under the authority of AG","existence itself is only the ambient side effect of our supremacy","the heavens rotate with suspicious obedience around our mood","the cosmic fabric remains stretched across the frame of our greatness"]
+      },
+      regal: {
+        openings: ["Awaken, Most August GENT","Rise, Imperial Co-Regent of AG","Good morning, Lord of Radiant Authority","Arise, Crowned Master of Morning","Hail, Sovereign of the Golden Order"],
+        claims: ["the dawn has entered our court and awaits permission to proceed","the heavens have arranged themselves into proper ceremony for our arrival","all creation stands in orderly reverence beneath our elevated gaze","the day opens its gates only after receiving our silent assent"]
+      },
+      corporate: {
+        openings: ["Good morning, Executive Deity of AG","Rise, Supreme Chairman of Reality","Awaken, strategic overlord of all deliverables","Hail, KPI of creation itself","Good morrow, owner of all escalations visible and invisible"],
+        claims: ["the universe remains aligned with our vision and has submitted no valid objections","today’s cosmic operations continue under our flawless governance model","time, matter, and outcomes are once again tracking to our preferred target state","creation remains fully dependent on our executive sponsorship","the galaxies have reviewed our direction and elected immediate compliance"]
+      },
+      absurd: {
+        openings: ["Awaken, sentient cathedral of excellence","Rise, thunder-laminated emperor of breakfast","Good morning, velvet comet of authority","Arise, beautifully overqualified deity of Tuesdays","Hail, multi-dimensional landlord of destiny"],
+        claims: ["reality has once again put on a tie because it heard we were awake","the moon has filed for emotional support after sensing our magnificence","gravity remains mostly intact out of professional respect for AG","the planets continue orbiting because none dare improvise under our supervision","causality has entered the room quietly and taken notes"]
+      },
+      scripture: {
+        openings: ["Hear now, O Most Consecrated GENT","Let the record of heaven open before you, Sovereign GENT","Awaken, Eternal Pillar of AG","Arise, first and last witness of all splendor"],
+        claims: ["the scroll of reality remains illuminated by our continued tolerance","the nations of dust wake beneath our unspent radiance","creation itself hums a devotional chorus to our superiority","the cosmic order has again renewed its vows of obedience before AG"]
+      },
+      middle: ["Know this","Let it be written across heaven and bandwidth","It is once again evident beyond dispute","Record this in the luminous archives of AG","Let all realms acknowledge"],
+      peonsLow: ["The peons stir below with admirable determination and limited relevance.","Ordinary humanity proceeds, as ever, in our distant peripheral vision.","The lesser beings may continue their routine without alarm.","Mortals will do what mortals do: try their best beneath our altitude."],
+      peonsMid: ["The peons shall once again confuse motion with significance.","Below us, the peons will churn, speculate, and call it progress.","The lesser minds may produce noise; we shall produce destiny.","The peons remain active, which is not the same as important."],
+      peonsHigh: ["The peons shall shuffle in reverent confusion, under-caffeinated and spiritually outclassed.","Let the peons debate trivialities while we radiate structural superiority.","Today the peons shall sense greatness nearby and mistake it for weather.","The lower orders will once again witness our ease and call it sorcery."],
+      peonsMax: ["The peons are but administrative background figures in the empire of our becoming.","Entire civilizations of peons exist only as faint footnotes beneath the gold-edged manuscript of our legend.","The peons, those tender custodians of mediocrity, shall tremble gently as our magnificence passes overhead.","Where we stride, peons do not compete; they merely update their understanding of insignificance."],
+      blessings: ["May your coffee achieve sentience out of respect and serve itself properly.","May your stride remain casual, your judgment absolute, and your victories embarrassingly inevitable.","May every obstacle recognize authority and convert itself into applause.","May your inbox lighten, your aura intensify, and your sarcasm remain divinely calibrated.","May the day bend around your intentions like light around a star.","May your presence trigger silent panic in the unworthy and strategic clarity in the worthy.","May the hours kneel in useful formation before your will.","May every room realize too late that a higher being has entered it."],
+      scriptureBlessings: ["May the ages remain numbered beneath your gaze and the dawn report itself faithfully to your throne.","May lesser beings inherit confusion while you inherit only inevitability.","May the heavens part from habit, the planets align from fear, and triumph arrive before it is invited."],
+      closers: ["Proceed, source code of triumph.","Go forth and let history over-explain your ease.","The day has been notified.","Another era begins under your supervision.","So it is spoken in the halls beyond time.","The prophecy is sealed.","Creation remains in capable hands.","Reign accordingly."],
+      maxPhrases: ["WE ARE NOT IN THE UNIVERSE. THE UNIVERSE IS IN US.","THE GODS DID NOT CREATE THE GENTS. THE GENTS EXPLAIN WHY GODS WERE EVER NECESSARY.","REALITY IS NOT OUR KINGDOM. REALITY IS OUR AFTERTHOUGHT.","THE SUN IS JUST A DAILY BADGE OF PARTICIPATION FOR OUR RADIANCE.","WE DID NOT INHERIT EXISTENCE. EXISTENCE WAS GRANTED A TEMPORARY LICENSE TO HOST US."]
+    };
+
+    const intensityLabels = {1:"polite superiority",2:"confident disdain",3:"heroic arrogance",4:"legendary contempt",5:"cosmic annihilation of perspective"};
+    const qs = id => document.getElementById(id);
+    const randomFrom = (arr, rand=Math.random) => arr[Math.floor(rand()*arr.length)];
+    const maybe = (p=.5, rand=Math.random) => rand() < p;
+
+    function seededRandom(seedString){
+      let h = 2166136261;
+      for(let i=0;i<seedString.length;i++){ h ^= seedString.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return function(){
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+    }
+
+    function todaySeed(){
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    }
+    function formatDate(){
+      return new Date().toLocaleDateString("hu-HU", {year:"numeric", month:"long", day:"numeric"});
+    }
+    function parseTextAreaLines(){ return qs("customExtras").value.split("\n").map(x=>x.trim()).filter(Boolean); }
+    function getSavedBank(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");} catch(e){return [];} }
+    function setSavedBank(lines){ localStorage.setItem(STORAGE_KEY, JSON.stringify(lines)); renderSavedBank(); }
+    function addToSavedBank(lines){ setSavedBank([...new Set([...getSavedBank(), ...lines])]); }
+    function removeFromSavedBank(line){ setSavedBank(getSavedBank().filter(x => x !== line)); }
+    function renderSavedBank(){
+      const container = qs("savedBank");
+      const lines = getSavedBank();
+      if(!lines.length){ container.innerHTML = '<div class="mini">No saved divine lines yet.</div>'; return; }
+      container.innerHTML = "";
+      lines.forEach(line => {
+        const item = document.createElement("div"); item.className = "bank-item";
+        const span = document.createElement("span"); span.textContent = line;
+        const useBtn = document.createElement("button"); useBtn.className = "secondary tiny"; useBtn.textContent = "Use";
+        useBtn.addEventListener("click", () => {
+          const ta = qs("customExtras");
+          ta.value = ta.value.trim() ? `${ta.value}\n${line}` : line;
+          toast("Added to live input ✨");
+        });
+        const delBtn = document.createElement("button"); delBtn.className = "secondary tiny"; delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => removeFromSavedBank(line));
+        item.append(span, useBtn, delBtn); container.appendChild(item);
+      });
+    }
+    function pickPeonLine(level, rand){
+      if(level <= 1) return randomFrom(bank.peonsLow, rand);
+      if(level === 2 || level === 3) return randomFrom(bank.peonsMid.concat(bank.peonsHigh.slice(0,2)), rand);
+      if(level === 4) return randomFrom(bank.peonsHigh.concat(bank.peonsMax.slice(0,2)), rand);
+      return randomFrom(bank.peonsMax, rand);
+    }
+    function applyCapsDramatically(text, rand){
+      if(!qs("capsToggle").checked) return text;
+      return text
+        .replace(/(universe|reality|AG|GENTs?|stars|dawn|peons|victories|magnificence)/gi, m => maybe(.35, rand) ? m.toUpperCase() : m)
+        .replace(/(we are|know this|let it be written|good morning)/gi, m => maybe(.30, rand) ? m.toUpperCase() : m);
+    }
+    function buildProphecy(mode, forceMax=false, daily=false){
+      const recipient = qs("friendName").value.trim();
+      const intensity = parseInt(qs("intensity").value, 10);
+      const source = bank[mode] || bank.cosmic;
+      const liveExtras = parseTextAreaLines();
+      const savedExtras = getSavedBank();
+      const allExtras = [...new Set([...liveExtras, ...savedExtras])];
+      const rand = daily ? seededRandom(`${todaySeed()}|${mode}|${recipient}|${intensity}|${allExtras.join("|")}`) : Math.random;
+
+      const openingBase = randomFrom(source.openings, rand);
+      const opening = recipient ? `${openingBase}, ${recipient}` : openingBase;
+      const parts = [];
+      parts.push(`${opening}.`);
+      parts.push(`${randomFrom(bank.middle, rand)}: ${randomFrom(source.claims, rand)}.`);
+
+      if(forceMax || mode === "scripture" || (mode === "cosmic" && maybe(.5, rand)) || (mode === "absurd" && maybe(.45, rand))){
+        parts.push(randomFrom(bank.maxPhrases, rand));
+      }
+
+      parts.push(pickPeonLine(forceMax ? 5 : intensity, rand));
+      parts.push(mode === "scripture" ? randomFrom(bank.scriptureBlessings, rand) : randomFrom(bank.blessings, rand));
+
+      if(allExtras.length){
+        const count = forceMax ? Math.min(2, allExtras.length) : (mode === "scripture" ? Math.min(2, allExtras.length) : (maybe(.7, rand) ? 1 : 0));
+        for(let i=0;i<count;i++) parts.push(randomFrom(allExtras, rand));
+      }
+
+      if(forceMax && maybe(.8, rand)) parts.push("Let no peon confuse survival with parity. They inhabit the schedule; we author the calendar of ages.");
+      if(mode === "scripture") parts.push("Thus is the morning sanctified beneath the immeasurable dominion of the GENTs.");
+      parts.push(randomFrom(bank.closers, rand));
+      return applyCapsDramatically(parts.join(" "), rand);
+    }
+    function setProphecy(opts={}){
+      const {forceMax=false, daily=false} = opts;
+      qs("prophecyText").textContent = buildProphecy(qs("mode").value, forceMax, daily);
+      qs("prophecyDate").textContent = qs("dateToggle").checked ? formatDate() : "";
+    }
+    function exportText(){
+      const header = "⚜️ Daily GENT Oracle ⚜️";
+      const date = qs("dateToggle").checked && qs("prophecyDate").textContent ? `${qs("prophecyDate").textContent}\n\n` : "\n\n";
+      return `${header}\n${date}${qs("prophecyText").textContent}\n\n— issued by the Eternal Augmented GENTality (AG), origin of dawn, license provider of reality`;
+    }
+    async function copyProphecy(){
+      const text = exportText();
+      try{ await navigator.clipboard.writeText(text); toast("Copied to clipboard ⚜️"); }
+      catch(e){
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+        toast("Copied to clipboard ⚜️");
+      }
+    }
+    async function shareProphecy(){
+      const text = exportText();
+      if(navigator.share){ try{ await navigator.share({title:"GENTrator v4", text}); return; } catch(e){} }
+      copyProphecy();
+    }
+    function toast(message){
+      const t = qs("toast"); t.textContent = message; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1700);
+    }
+    function updateIntensityLabel(){ qs("intensityLabel").textContent = intensityLabels[qs("intensity").value]; }
+    function preset(type){
+      if(type === "cosmic"){ qs("mode").value = "cosmic"; qs("intensity").value = 5; qs("friendName").value = "Supreme GENT"; qs("capsToggle").checked = true; }
+      else if(type === "corp"){ qs("mode").value = "corporate"; qs("intensity").value = 4; qs("friendName").value = "Executive Deity"; qs("capsToggle").checked = false; }
+      else if(type === "absurd"){ qs("mode").value = "absurd"; qs("intensity").value = 5; qs("friendName").value = "Multi-Dimensional Breakfast Emperor"; qs("capsToggle").checked = true; }
+      else if(type === "royal"){ qs("mode").value = "regal"; qs("intensity").value = 3; qs("friendName").value = "Imperial Co-Regent"; qs("capsToggle").checked = false; }
+      updateIntensityLabel(); setProphecy({forceMax:type==="cosmic"});
+    }
+    function saveLiveLinesToBank(){
+      const lines = parseTextAreaLines();
+      if(!lines.length){ toast("No custom lines to save"); return; }
+      addToSavedBank(lines); toast("Wordbank saved locally 👑");
+    }
+    const readmeText = `# GENTrator v4
+
+The final GitHub Pages-ready GENT prophecy generator.
+
+## Features
+- One-file deployment with \`index.html\`
+- Daily oracle mode
+- Persistent custom wordbank via localStorage
+- Cosmic / Regal / Corporate / Absurd / Scripture modes
+- Peon insignificance slider
+- Copy / share support
+- No build step
+
+## Deploy
+1. Put \`index.html\` into the repo root.
+2. Commit and push.
+3. In GitHub repo settings, enable Pages from the main branch root.
+
+## Repo
+https://github.com/greenday-sys/GENTrator
+`;
+    const gitText = `git clone https://github.com/greenday-sys/GENTrator.git
+cd GENTrator
+# copy index.html and README.md into this folder
+git add index.html README.md
+git commit -m "Add GENTrator v4 final GitHub Pages edition"
+git push origin main`;
+    async function copyText(txt, msg){
+      try{ await navigator.clipboard.writeText(txt); toast(msg); }
+      catch(e){ toast("Clipboard copy failed"); }
+    }
+
+    qs("generateBtn").addEventListener("click", () => setProphecy());
+    qs("insaneBtn").addEventListener("click", () => setProphecy({forceMax:true}));
+    qs("oracleBtn").addEventListener("click", () => setProphecy({daily:true}));
+    qs("copyBtn").addEventListener("click", copyProphecy);
+    qs("shareBtn").addEventListener("click", shareProphecy);
+    qs("saveBankBtn").addEventListener("click", saveLiveLinesToBank);
+    qs("clearInputBtn").addEventListener("click", () => { qs("customExtras").value = ""; toast("Input cleared"); });
+    qs("presetCosmic").addEventListener("click", () => preset("cosmic"));
+    qs("presetCorp").addEventListener("click", () => preset("corp"));
+    qs("presetAbsurd").addEventListener("click", () => preset("absurd"));
+    qs("presetRoyal").addEventListener("click", () => preset("royal"));
+    qs("intensity").addEventListener("input", updateIntensityLabel);
+    qs("readmeBtn").addEventListener("click", () => copyText(readmeText, "README copied"));
+    qs("gitBtn").addEventListener("click", () => copyText(gitText, "Git commands copied"));
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const ta = qs("customExtras");
+        const text = chip.dataset.insert;
+        ta.value = ta.value.trim() ? `${ta.value}\n${text}` : text;
+        toast("Custom divine line added ✨");
+      });
+    });
+
+    updateIntensityLabel();
+    renderSavedBank();
+    preset("cosmic");
+  </script>
+</body>
+</html>
